@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wawasan Nahdlatul Ulama: Menjaga Tradisi, Membangun Peradaban</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAF5; color: #1F2937; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .nu-green { color: #006837; }
+        .bg-nu-green { background-color: #006837; }
+        .nu-gold { color: #D4AF37; }
+        .bg-nu-gold { background-color: #D4AF37; }
+        
+        /* Chart Container Styling Rules */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            height: 300px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { 
+                height: 350px; 
+            } 
+        }
+
+        .tab-btn.active { border-bottom: 3px solid #006837; color: #006837; font-weight: 700; }
+        .timeline-line { position: absolute; left: 50%; transform: translateX(-50%); width: 2px; height: 100%; background-color: #E5E7EB; z-index: 0; }
+        .timeline-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .value-card { transition: all 0.3s ease; }
+        .value-card:hover { background-color: #006837; color: white; }
+        .value-card:hover .icon-box { background-color: rgba(255,255,255,0.2); color: white; }
+        
+        /* CSS Art for NU Symbol Concept (Abstract Globe) */
+        .nu-symbol-container { width: 60px; height: 60px; position: relative; display: flex; align-items: center; justify-content: center; background: #006837; border-radius: 50%; }
+        .globe-grid { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; position: relative; }
+        .globe-line { position: absolute; background: rgba(255,255,255,0.3); }
+        .globe-h { width: 100%; height: 1px; top: 50%; }
+        .globe-v { height: 100%; width: 1px; left: 50%; }
+        .star { position: absolute; color: white; font-size: 8px; }
+        
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="overflow-x-hidden flex flex-col min-h-screen">
+
+    <!-- Chosen Palette: Green Harmony (Primary: Deep Green #006837, Accent: Gold #D4AF37, Background: Warm White #F8FAF5) -->
+    <!-- Application Structure Plan:
+        1. Header/Hero: Immediate identity, total membership estimates, and mission.
+        2. Navigation Bar: Functional grouping into History, Principles (Aswaja), Structure, and Data/Charity.
+        3. Dashboard Content Area:
+           - 'Inti Nilai' (Values): Interactive cards explaining Tasamuh, Tawazun, etc.
+           - 'Jejak Sejarah' (History): Vertical interactive timeline of NU's formation and key moments.
+           - 'Struktur & Banom' (Org): Visual hierarchy and grid for Autonomous Bodies (Banom).
+           - 'Data Umat & Pendidikan' (Data): Charts showing education stats and demographic estimations.
+        4. Purpose: To simplify the complex theology and massive organizational structure of NU into digestible, interactive chunks.
+    -->
+    <!-- Visualization & Content Choices:
+        - History -> Goal: Change/Chronology -> Method: Vertical Timeline with Hover effects -> Justification: Shows progression clearly.
+        - Demographics -> Goal: Compare -> Method: Chart.js Bar & Doughnut -> Justification: Comparing Pesantren vs Schools, and regional spread.
+        - Values -> Goal: Inform -> Method: Interactive Grid Cards -> Justification: Hover-to-reveal details engages users to learn definitions.
+        - Structure -> Goal: Organize -> Method: Flexbox Tree & Grid -> Justification: Clear hierarchy visualization without external libs.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="nu-symbol-container">
+                        <div class="globe-grid">
+                            <div class="globe-line globe-h"></div>
+                            <div class="globe-line globe-v"></div>
+                        </div>
+                        <span class="star" style="top: 5px; left: 50%; transform: translateX(-50%);">★</span>
+                        <span class="star" style="bottom: 12px; left: 10px;">★</span>
+                        <span class="star" style="bottom: 12px; right: 10px;">★</span>
+                    </div>
+                    <div>
+                        <span class="block text-xl font-bold nu-green tracking-tight">Nahdlatul Ulama</span>
+                        <span class="block text-xs text-gray-500 font-semibold tracking-widest">ISLAM NUSANTARA</span>
+                    </div>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="switchTab('beranda')" class="tab-btn active px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 transition-colors">Beranda</button>
+                    <button onclick="switchTab('nilai')" class="tab-btn px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 transition-colors">Nilai & Prinsip</button>
+                    <button onclick="switchTab('sejarah')" class="tab-btn px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 transition-colors">Sejarah</button>
+                    <button onclick="switchTab('organisasi')" class="tab-btn px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 transition-colors">Struktur & Banom</button>
+                    <button onclick="switchTab('data')" class="tab-btn px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 transition-colors">Data & Amal</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-green-700 focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg absolute w-full z-50">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <button onclick="switchTab('beranda')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 hover:text-green-700 rounded-md">Beranda</button>
+                <button onclick="switchTab('nilai')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 hover:text-green-700 rounded-md">Nilai & Prinsip</button>
+                <button onclick="switchTab('sejarah')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 hover:text-green-700 rounded-md">Sejarah</button>
+                <button onclick="switchTab('organisasi')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 hover:text-green-700 rounded-md">Struktur & Banom</button>
+                <button onclick="switchTab('data')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 hover:text-green-700 rounded-md">Data & Amal</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-12 w-full">
+
+        <!-- SECTION: BERANDA -->
+        <div id="beranda" class="tab-content fade-in">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-green-900 to-green-700 rounded-3xl p-8 md:p-12 text-white shadow-xl mb-10 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-block py-1 px-3 rounded-full bg-green-800 border border-green-600 text-xs font-semibold tracking-wider mb-4">EST. 1926 • 16 RAJAB 1344 H</span>
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">Jam'iyah Terbesar: Merawat Jagat, Membangun Peradaban</h1>
+                    <p class="text-green-100 text-lg mb-8 leading-relaxed">
+                        Nahdlatul Ulama (Kebangkitan Ulama) berdiri sebagai benteng Ahlussunnah wal Jama'ah di Indonesia, memadukan semangat keislaman dengan rasa cinta tanah air (Hubbul Wathon minal Iman).
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="switchTab('sejarah')" class="bg-white text-green-800 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg">Pelajari Sejarah</button>
+                        <button onclick="switchTab('nilai')" class="bg-green-800 text-white border border-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-green-900 transition-colors">Lihat Prinsip Aswaja</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl font-bold nu-green mb-2">~95 Juta</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide font-semibold">Estimasi Anggota & Simpatisan</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl font-bold nu-gold mb-2">28,000+</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide font-semibold">Pesantren Terafiliasi</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl font-bold text-gray-800 mb-2">34</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide font-semibold">Pengurus Wilayah (Provinsi)</div>
+                </div>
+            </div>
+
+            <!-- Introduction Text -->
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Tentang Portal Wawasan Ini</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">
+                    Platform interaktif ini dirancang untuk menyajikan ringkasan komprehensif mengenai Nahdlatul Ulama (NU). Melalui visualisasi data dan navigasi terstruktur, Anda dapat mengeksplorasi sejarah pendirian, memahami struktur organisasi yang kompleks, serta menyelami nilai-nilai moderasi beragama yang menjadi ciri khas NU.
+                </p>
+                <p class="text-gray-600 leading-relaxed">
+                    Gunakan navigasi di atas untuk berpindah topik, mulai dari <strong class="text-green-700 cursor-pointer" onclick="switchTab('nilai')">Nilai & Prinsip</strong> teologis, hingga data kontribusi NU dalam bidang <strong class="text-green-700 cursor-pointer" onclick="switchTab('data')">Pendidikan</strong>.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION: NILAI & PRINSIP -->
+        <div id="nilai" class="tab-content hidden fade-in">
+            <div class="mb-8 bg-green-50 p-6 rounded-xl border border-green-100">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Prinsip Ahlussunnah wal Jama'ah</h2>
+                <p class="text-gray-700 max-w-3xl text-lg">
+                    Fondasi pergerakan NU didasarkan pada pemahaman Islam yang moderat, toleran, dan seimbang. Berikut adalah empat pilar sikap kemasyarakatan (Mabadi' Khaira Ummah) yang menjadi pegangan warga NU. Klik kartu untuk melihat detail.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <!-- Card 1 -->
+                <div class="value-card bg-white p-8 rounded-2xl shadow-sm border border-gray-100 cursor-pointer group" onclick="toggleCard(this)">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="icon-box w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-700 text-2xl font-bold transition-colors">⚖️</div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400 group-hover:text-green-200">Pilar 1</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-white">At-Tawasuth</h3>
+                    <h4 class="text-lg font-medium text-gray-500 mb-4 group-hover:text-green-100">(Sikap Tengah)</h4>
+                    <div class="detail-text h-0 overflow-hidden group-hover:h-auto transition-all duration-300">
+                        <p class="text-gray-600 group-hover:text-white leading-relaxed pb-4">
+                            Sikap tengah-tengah, tidak ekstrem kiri ataupun ekstrem kanan. NU mengambil jalan moderasi dalam memahami agama, menyeimbangkan antara wahyu (naqli) dan akal (aqli).
+                        </p>
+                    </div>
+                    <div class="mt-auto text-sm font-semibold text-green-600 group-hover:text-white flex items-center gap-2">
+                        <span>Lihat Penjelasan</span>
+                        <span>→</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="value-card bg-white p-8 rounded-2xl shadow-sm border border-gray-100 cursor-pointer group" onclick="toggleCard(this)">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="icon-box w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-yellow-700 text-2xl font-bold transition-colors">⚖️</div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400 group-hover:text-white">Pilar 2</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-white">At-Tawazun</h3>
+                    <h4 class="text-lg font-medium text-gray-500 mb-4 group-hover:text-green-100">(Seimbang)</h4>
+                    <div class="detail-text h-0 overflow-hidden group-hover:h-auto transition-all duration-300">
+                        <p class="text-gray-600 group-hover:text-white leading-relaxed pb-4">
+                            Sikap seimbang dalam berkhidmat. Menyeimbangkan kepentingan dunia dan akhirat, kepentingan pribadi dan sosial, serta menyeimbangkan dalil aqli dan naqli.
+                        </p>
+                    </div>
+                    <div class="mt-auto text-sm font-semibold text-green-600 group-hover:text-white flex items-center gap-2">
+                        <span>Lihat Penjelasan</span>
+                        <span>→</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="value-card bg-white p-8 rounded-2xl shadow-sm border border-gray-100 cursor-pointer group" onclick="toggleCard(this)">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="icon-box w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-700 text-2xl font-bold transition-colors">🤝</div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400 group-hover:text-white">Pilar 3</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-white">At-Tasamuh</h3>
+                    <h4 class="text-lg font-medium text-gray-500 mb-4 group-hover:text-green-100">(Toleransi)</h4>
+                    <div class="detail-text h-0 overflow-hidden group-hover:h-auto transition-all duration-300">
+                        <p class="text-gray-600 group-hover:text-white leading-relaxed pb-4">
+                            Sikap toleran terhadap perbedaan pandangan, baik dalam masalah keagamaan (furu'iyah) maupun masalah kemasyarakatan dan kebudayaan. Menghargai perbedaan adalah kunci persatuan.
+                        </p>
+                    </div>
+                    <div class="mt-auto text-sm font-semibold text-green-600 group-hover:text-white flex items-center gap-2">
+                        <span>Lihat Penjelasan</span>
+                        <span>→</span>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="value-card bg-white p-8 rounded-2xl shadow-sm border border-gray-100 cursor-pointer group" onclick="toggleCard(this)">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="icon-box w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-700 text-2xl font-bold transition-colors">🏛️</div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400 group-hover:text-white">Pilar 4</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-white">Al-I'tidal</h3>
+                    <h4 class="text-lg font-medium text-gray-500 mb-4 group-hover:text-green-100">(Tegak Lurus/Adil)</h4>
+                    <div class="detail-text h-0 overflow-hidden group-hover:h-auto transition-all duration-300">
+                        <p class="text-gray-600 group-hover:text-white leading-relaxed pb-4">
+                            Sikap tegak lurus menegakkan keadilan dan kebenaran. Tidak berpihak kecuali pada yang benar, serta menjalankan kewajiban dan menuntut hak secara proporsional.
+                        </p>
+                    </div>
+                    <div class="mt-auto text-sm font-semibold text-green-600 group-hover:text-white flex items-center gap-2">
+                        <span>Lihat Penjelasan</span>
+                        <span>→</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Quote -->
+            <div class="bg-gray-50 border-l-4 border-green-600 p-6 rounded-r-lg shadow-sm">
+                <blockquote class="italic text-gray-700 text-lg">
+                    "Agama dan Nasionalisme adalah dua kutub yang tidak berseberangan. Nasionalisme adalah bagian dari agama, dan keduanya saling menguatkan."
+                </blockquote>
+                <div class="mt-4 font-bold text-gray-900">— KH. Hasyim Asy'ari</div>
+            </div>
+        </div>
+
+        <!-- SECTION: SEJARAH -->
+        <div id="sejarah" class="tab-content hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Jejak Langkah Sejarah NU</h2>
+                <p class="text-gray-600 max-w-3xl leading-relaxed">
+                    Perjalanan NU tidak lepas dari upaya para ulama pesantren untuk merespon dinamika global (runtuhnya Turki Utsmani dan maraknya Wahabisme di Hijaz) serta dinamika nasional (penjajahan). Berikut adalah linimasa momen-momen krusial.
+                </p>
+            </div>
+
+            <div class="relative py-8">
+                <div class="timeline-line hidden md:block"></div>
+                
+                <div class="space-y-12">
+                    <!-- Event 1 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between group">
+                        <div class="order-1 w-full md:w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-green-700 shadow-xl w-12 h-12 rounded-full justify-center text-white font-bold border-4 border-white">1</div>
+                        <div class="order-1 w-full md:w-5/12 px-6 py-4">
+                            <div class="timeline-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-transform">
+                                <span class="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded">1914 - 1916</span>
+                                <h3 class="text-xl font-bold mb-2 mt-2">Embrio Organisasi</h3>
+                                <p class="text-sm text-gray-600">
+                                    Berdirinya <strong>Nahdlatul Wathan</strong> (Kebangkitan Tanah Air) pada 1916 dan <strong>Taswirul Afkar</strong> (Wahana Pemikiran) pada 1918 oleh KH Wahab Chasbullah sebagai wadah pendidikan politik dan diskusi keagamaan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between group">
+                        <div class="order-1 w-full md:w-5/12 px-6 py-4 md:text-right">
+                             <div class="timeline-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-transform">
+                                <span class="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded">1924 - 1925</span>
+                                <h3 class="text-xl font-bold mb-2 mt-2">Komite Hijaz</h3>
+                                <p class="text-sm text-gray-600">
+                                    Dibentuknya Komite Hijaz untuk mengirim delegasi menemui Raja Ibnu Saud di Arab Saudi, meminta jaminan kebebasan bermazhab dan perlindungan situs-situs sejarah Islam pasca dikuasai Wahabi.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="z-20 flex items-center order-1 bg-green-700 shadow-xl w-12 h-12 rounded-full justify-center text-white font-bold border-4 border-white">2</div>
+                        <div class="order-1 w-full md:w-5/12"></div>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between group">
+                        <div class="order-1 w-full md:w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-gold shadow-xl w-14 h-14 bg-yellow-500 rounded-full justify-center text-white font-bold border-4 border-white">3</div>
+                        <div class="order-1 w-full md:w-5/12 px-6 py-4">
+                            <div class="timeline-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-yellow-500 transition-transform">
+                                <span class="text-yellow-700 font-bold text-sm bg-yellow-100 px-2 py-1 rounded">31 Januari 1926</span>
+                                <h3 class="text-xl font-bold mb-2 mt-2">Kelahiran Nahdlatul Ulama</h3>
+                                <p class="text-sm text-gray-600">
+                                    Para ulama berkumpul di Surabaya dipimpin oleh <strong>KH. Hasyim Asy'ari</strong>. Organisasi ini resmi didirikan untuk mewadahi perjuangan tradisi Aswaja dan kemerdekaan. KH Hasyim Asy'ari menjadi Rais Akbar.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 4 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between group">
+                        <div class="order-1 w-full md:w-5/12 px-6 py-4 md:text-right">
+                             <div class="timeline-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-transform">
+                                <span class="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded">22 Oktober 1945</span>
+                                <h3 class="text-xl font-bold mb-2 mt-2">Resolusi Jihad</h3>
+                                <p class="text-sm text-gray-600">
+                                    PBNU mengeluarkan Resolusi Jihad yang mewajibkan setiap Muslim (Fardhu 'Ain) dalam radius tertentu untuk berperang melawan sekutu yang ingin menjajah kembali. Pemicu utama Pertempuran 10 November.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="z-20 flex items-center order-1 bg-green-700 shadow-xl w-12 h-12 rounded-full justify-center text-white font-bold border-4 border-white">4</div>
+                        <div class="order-1 w-full md:w-5/12"></div>
+                    </div>
+
+                    <!-- Event 5 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between group">
+                        <div class="order-1 w-full md:w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-green-700 shadow-xl w-12 h-12 rounded-full justify-center text-white font-bold border-4 border-white">5</div>
+                        <div class="order-1 w-full md:w-5/12 px-6 py-4">
+                            <div class="timeline-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-transform">
+                                <span class="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded">1984 (Muktamar Situbondo)</span>
+                                <h3 class="text-xl font-bold mb-2 mt-2">Kembali ke Khittah 1926</h3>
+                                <p class="text-sm text-gray-600">
+                                    Di bawah kepemimpinan KH Achmad Siddiq dan KH Abdurrahman Wahid (Gus Dur), NU memutuskan kembali sebagai organisasi sosial keagamaan dan menerima Pancasila sebagai asas tunggal.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: STRUKTUR -->
+        <div id="organisasi" class="tab-content hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Struktur & Badan Otonom</h2>
+                <p class="text-gray-600 max-w-3xl leading-relaxed">
+                    NU memiliki struktur kepemimpinan ganda: <em>Syuriyah</em> (Legislatif/Tertinggi) yang diisi para ulama sepuh, dan <em>Tanfidziyah</em> (Eksekutif) yang menjalankan roda organisasi. Di bawahnya terdapat Banom (Badan Otonom) berbasis usia dan profesi.
+                </p>
+            </div>
+
+            <!-- Structure Diagram -->
+            <div class="flex flex-col items-center mb-12 space-y-4">
+                <!-- Top Level -->
+                <div class="w-64 p-4 bg-green-900 text-white text-center rounded-lg shadow-lg relative z-10">
+                    <h3 class="font-bold text-lg">MUSTASYAR</h3>
+                    <p class="text-xs opacity-80">Dewan Penasihat</p>
+                    <div class="absolute bottom-0 left-1/2 w-0.5 h-6 bg-gray-300 translate-y-full transform -translate-x-1/2"></div>
+                </div>
+                
+                <div class="h-6 w-px"></div>
+
+                <!-- Second Level Container -->
+                <div class="flex gap-4 md:gap-16 pt-2 relative">
+                    <!-- Connector Horizontal -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 md:w-1/2 h-4 border-t-2 border-r-2 border-l-2 border-gray-300 rounded-t-xl"></div>
+
+                    <!-- Syuriyah -->
+                    <div class="flex flex-col items-center mt-4">
+                         <div class="w-40 md:w-64 p-4 bg-green-800 text-white text-center rounded-lg shadow-lg border-2 border-yellow-500 z-10">
+                            <h3 class="font-bold text-lg">SYURIYAH</h3>
+                            <p class="text-xs opacity-80">Pimpinan Tertinggi</p>
+                            <p class="text-xs mt-1 font-semibold text-yellow-300 bg-green-900 rounded px-2 py-0.5 inline-block">Rais Aam</p>
+                        </div>
+                    </div>
+                    <!-- Tanfidziyah -->
+                    <div class="flex flex-col items-center mt-4">
+                        <div class="w-40 md:w-64 p-4 bg-green-700 text-white text-center rounded-lg shadow-lg z-10">
+                            <h3 class="font-bold text-lg">TANFIDZIYAH</h3>
+                            <p class="text-xs opacity-80">Pelaksana Harian</p>
+                            <p class="text-xs mt-1 font-semibold text-yellow-300 bg-green-800 rounded px-2 py-0.5 inline-block">Ketua Umum</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connector -->
+                <div class="w-px h-12 bg-gray-300 mt-2"></div>
+                
+                <!-- Third Level: Banom Grid -->
+                <div class="w-full max-w-5xl mt-4 bg-white p-6 rounded-2xl border border-gray-200">
+                    <h3 class="text-center font-bold text-gray-500 mb-6 uppercase tracking-widest text-sm border-b pb-4">Badan Otonom Utama (Banom)</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🧕</span>
+                            <h4 class="font-bold text-green-800">Muslimat</h4>
+                            <p class="text-xs text-gray-500">Ibu-ibu NU</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">👩‍🎓</span>
+                            <h4 class="font-bold text-green-800">Fatayat</h4>
+                            <p class="text-xs text-gray-500">Perempuan Muda</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🚩</span>
+                            <h4 class="font-bold text-green-800">GP Ansor</h4>
+                            <p class="text-xs text-gray-500">Pemuda & Banser</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🎓</span>
+                            <h4 class="font-bold text-green-800">IPNU / IPPNU</h4>
+                            <p class="text-xs text-gray-500">Pelajar Putra/Putri</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🥋</span>
+                            <h4 class="font-bold text-green-800">Pagar Nusa</h4>
+                            <p class="text-xs text-gray-500">Pencak Silat</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🎨</span>
+                            <h4 class="font-bold text-green-800">Lesbumi</h4>
+                            <p class="text-xs text-gray-500">Seniman & Budayawan</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">💼</span>
+                            <h4 class="font-bold text-green-800">ISNU</h4>
+                            <p class="text-xs text-gray-500">Sarjana NU</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 border border-gray-100 rounded-lg text-center hover:bg-green-50 hover:border-green-200 transition-colors cursor-default">
+                            <span class="text-2xl block mb-2">🎣</span>
+                            <h4 class="font-bold text-green-800">Sarinah</h4>
+                            <p class="text-xs text-gray-500">Profesi & Buruh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: DATA & AMAL -->
+        <div id="data" class="tab-content hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Data Amal Usaha & Demografi</h2>
+                <p class="text-gray-600 max-w-3xl leading-relaxed">
+                    Kekuatan NU tidak hanya pada jumlah massa, tetapi pada jaringan pendidikan pesantren yang mengakar kuat di pedesaan serta transformasi menuju pendidikan formal modern.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Chart 1: Demographics -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+                    <div class="mb-4 border-b border-gray-100 pb-2">
+                        <h3 class="text-xl font-bold text-gray-800">Sebaran Basis Massa (Estimasi)</h3>
+                        <p class="text-sm text-gray-500">Distribusi keanggotaan berdasarkan wilayah utama.</p>
+                    </div>
+                    <div class="chart-container flex-grow">
+                        <canvas id="demoChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-400 italic text-center">Sumber: Estimasi Data Demografi Internal & Survei Independen</div>
+                </div>
+
+                <!-- Chart 2: Education -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+                    <div class="mb-4 border-b border-gray-100 pb-2">
+                        <h3 class="text-xl font-bold text-gray-800">Jaringan Pendidikan LP Ma'arif</h3>
+                        <p class="text-sm text-gray-500">Proporsi jenis lembaga pendidikan di bawah naungan.</p>
+                    </div>
+                    <div class="chart-container flex-grow">
+                        <canvas id="eduChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-400 italic text-center">Sumber: Data RMI NU & LP Ma'arif</div>
+                </div>
+            </div>
+
+            <!-- Additional Stats Grid -->
+            <div class="bg-green-50 rounded-2xl p-8 border border-green-100">
+                <h3 class="text-xl font-bold mb-6 text-green-900">Kontribusi Sosial & Ekonomi</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-green-100">
+                        <div class="text-green-600 font-bold text-lg mb-1">LAZISNU</div>
+                        <p class="text-sm text-gray-600">Lembaga Amil Zakat yang mengelola "Koin NU" untuk kemandirian ekonomi umat.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-green-100">
+                        <div class="text-green-600 font-bold text-lg mb-1">RMI NU</div>
+                        <p class="text-sm text-gray-600">Rabithah Ma'ahid Islamiyah, asosiasi yang menaungi lebih dari 28.000 pondok pesantren.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-green-100">
+                        <div class="text-green-600 font-bold text-lg mb-1">LAKPESDAM</div>
+                        <p class="text-sm text-gray-600">Lembaga Kajian dan Pengembangan Sumber Daya Manusia untuk riset dan pelatihan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-4 font-playfair text-xl text-white tracking-widest">NAHDLATUL ULAMA</div>
+            <p class="text-sm mb-4 text-gray-400">Merawat Jagat, Membangun Peradaban.</p>
+            <div class="w-12 h-0.5 bg-gray-600 mx-auto mb-4"></div>
+            <div class="text-xs text-gray-500">
+                &copy; 2024 Portal Wawasan NU. Dibuat sebagai materi edukasi interaktif.<br>
+                Data bersumber dari publikasi resmi NU Online dan riset demografi independen.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Wrapper Helper for Labels ---
+        function wrapLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxLen) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('fade-in');
+            });
+            
+            // Show selected tab content
+            const selectedTab = document.getElementById(tabId);
+            selectedTab.classList.remove('hidden');
+            // Small timeout to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                selectedTab.classList.add('fade-in');
+            }, 10);
+
+            // Update button states
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Find buttons that call this function with specific arg
+            const activeBtns = document.querySelectorAll(`button[onclick="switchTab('${tabId}')"]`);
+            activeBtns.forEach(btn => btn.classList.add('active'));
+
+            // Mobile menu toggle logic
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+            }
+
+            // Trigger chart updates if data tab is shown
+            if (tabId === 'data') {
+                setTimeout(renderCharts, 100); // Small delay to ensure container size is calculated
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function toggleCard(element) {
+            // Visual feedback handled by CSS hover mainly, 
+            // but for mobile tapping, this ensures focus
+        }
+
+        // --- Chart Logic ---
+        let chartsRendered = false;
+
+        function renderCharts() {
+            if (chartsRendered) return;
+
+            // Common Tooltip Config
+            const tooltipConfig = {
+                backgroundColor: '#fff',
+                titleColor: '#000',
+                bodyColor: '#666',
+                borderColor: '#e5e7eb',
+                borderWidth: 1,
+                padding: 10,
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) {
+                            return label.join(' ');
+                        } else {
+                            return label;
+                        }
+                    }
+                }
+            };
+
+            // Chart 1: Demographics (Bar Horizontal)
+            const ctxDemo = document.getElementById('demoChart').getContext('2d');
+            const demoLabels = ['Jawa Timur', 'Jawa Tengah', 'Jawa Barat', 'Luar Jawa'].map(l => wrapLabel(l));
+            
+            new Chart(ctxDemo, {
+                type: 'bar',
+                data: {
+                    labels: demoLabels,
+                    datasets: [{
+                        label: 'Persentase Basis Massa (%)',
+                        data: [40, 30, 15, 15], 
+                        backgroundColor: [
+                            '#006837', // Deep Green
+                            '#4ade80', // Light Green
+                            '#facc15', // Yellow
+                            '#9ca3af'  // Gray
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...tooltipConfig,
+                            callbacks: {
+                                ...tooltipConfig.callbacks,
+                                label: function(context) {
+                                    return context.parsed.x + '% dari total anggota';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            grid: { display: false }, 
+                            max: 50,
+                            ticks: { font: { family: "'Plus Jakarta Sans', sans-serif" } }
+                        },
+                        y: { 
+                            grid: { display: false },
+                            ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Education (Doughnut)
+            const ctxEdu = document.getElementById('eduChart').getContext('2d');
+            const eduLabels = ['Pondok Pesantren', 'Madrasah (MI/MTs/MA)', 'Sekolah Umum (SD/SMP/SMA)', 'Perguruan Tinggi'].map(l => wrapLabel(l, 20));
+
+            new Chart(ctxEdu, {
+                type: 'doughnut',
+                data: {
+                    labels: eduLabels,
+                    datasets: [{
+                        data: [28000, 21000, 8000, 250],
+                        backgroundColor: [
+                            '#006837', // NU Green
+                            '#16a34a', 
+                            '#fbbf24', // Gold/Yellow
+                            '#1f2937'  // Dark
+                        ],
+                        hoverOffset: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { 
+                                usePointStyle: true, 
+                                boxWidth: 8,
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+                                padding: 20
+                            }
+                        },
+                        tooltip: tooltipConfig
+                    },
+                    layout: {
+                        padding: 10
+                    }
+                }
+            });
+
+            chartsRendered = true;
+        }
+
+        // Initialize defaults
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure first tab is active visually
+            const firstBtn = document.querySelector('.tab-btn');
+            if(firstBtn) firstBtn.classList.add('active');
+        });
+
+    </script>
+</body>
+</html>
